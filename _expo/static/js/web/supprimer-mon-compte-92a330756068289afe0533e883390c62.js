@@ -1,1 +1,0 @@
-__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),Object.defineProperty(e,"default",{enumerable:!0,get:function(){return c}});var t=r(d[0]),n=r(d[1]),u=r(d[2]),f=r(d[3]);function c(){return(0,f.jsx)(t.SitePageView,{page:u.DELETE_ACCOUNT['fr'===n.lang?'fr':'en']})}},816,[910,855,911,6]);

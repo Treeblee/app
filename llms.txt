@@ -1,0 +1,27 @@
+# Treeblee
+
+> Treeblee est une application mobile (iPhone et Android) et un site (www.treeblee.com) pour réunir les souvenirs d'une famille dans un espace privé : photos, vidéos, messages vocaux, recettes, dates importantes et arbre de famille. Les données sont hébergées en France. Éditeur : LOESMECOMPANY (Paris). Contact : contact@treeblee.com.
+
+## Ce que fait Treeblee
+- Un espace privé par famille, sur invitation (lien, QR code ou e-mail).
+- Les souvenirs se rangent sur la fiche des personnes, dans l'arbre de la famille.
+- Un assistant retrouve une photo ou un souvenir quand on le lui demande, à l'écrit ou à l'oral.
+- La voix des proches se garde avec les messages vocaux.
+- Une discussion de famille, les anniversaires, les films souvenirs.
+- Une offre pour les organisations (entreprises, CSE, associations), sur devis : https://www.treeblee.com/devis
+- Sans publicité. Un mois offert, puis abonnement dans l'application.
+
+## Liens
+- [Télécharger l'application](https://www.treeblee.com/app)
+- [Guides souvenirs de famille](https://www.treeblee.com/guides)
+- [50 questions à poser à ses grands-parents](https://www.treeblee.com/guides/questions-a-poser-a-ses-grands-parents) : Enfance, jeunesse, amour, travail, conseils de vie : 50 questions pour faire raconter vos grands-parents, et comment garder leurs réponses.
+- [Garder la voix de ses grands-parents : 7 idées simples](https://www.treeblee.com/guides/garder-la-voix-de-ses-grands-parents) : On garde des centaines de photos, mais presque jamais une voix. 7 idées pour enregistrer vos grands-parents, sans matériel.
+- [Carnet de recettes de famille : le créer et le transmettre en 4 étapes](https://www.treeblee.com/guides/carnet-de-recettes-de-famille) : Le gâteau du dimanche, la sauce de Mamie : comment réunir les recettes de famille en 4 étapes, avec la voix de ceux qui les cuisinent.
+- [Album photo partagé en famille : 5 raisons de le garder privé](https://www.treeblee.com/guides/album-photo-partage-famille) : Réunir les photos de toute la famille dans un album partagé et privé : 5 raisons, et comment inviter sa famille en 2 minutes.
+- [Faire son arbre généalogique sur téléphone en 3 étapes](https://www.treeblee.com/guides/arbre-genealogique-application) : Un arbre généalogique vivant, avec des visages, des voix et des histoires : le faire sur téléphone en 3 étapes, avec toute la famille.
+- [Idée cadeau pour les grands-parents : offrir un an de souvenirs](https://www.treeblee.com/guides/cadeau-grands-parents) : Un cadeau qui dure toute l’année : les photos, vidéos et vocaux de toute la famille, dans un espace privé que les grands-parents ouvrent sur leur téléphone.
+- [Où ranger les photos de famille ? 6 solutions comparées](https://www.treeblee.com/guides/ou-ranger-les-photos-de-famille) : Téléphone, cloud, disque dur, album papier, groupe de discussion ou espace familial : où ranger les photos de famille pour les retrouver et les transmettre.
+- [Aide et questions fréquentes](https://www.treeblee.com/aide)
+- [Nos engagements](https://www.treeblee.com/nos-engagements)
+- [Confidentialité](https://www.treeblee.com/confidentialite)
+- [Mentions légales](https://www.treeblee.com/mentions-legales)
