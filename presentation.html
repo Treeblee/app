@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treeblee</title>
+<style>
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url('/presentation/fonts/Poppins-Regular.ttf') format('truetype')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:swap;src:url('/presentation/fonts/Poppins-Medium.ttf') format('truetype')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url('/presentation/fonts/Poppins-SemiBold.ttf') format('truetype')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url('/presentation/fonts/Poppins-Bold.ttf') format('truetype')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:800;font-display:swap;src:url('/presentation/fonts/Poppins-ExtraBold.ttf') format('truetype')}
+body{margin:0;background:#FFFFFF}
+a{color:#1D1D1F}a:hover{color:#6E6E73}
+.tb *{box-sizing:border-box}
+.tb button{font-family:inherit}
+.tb-track{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tb-track::-webkit-scrollbar{display:none}
+.tb-marquee{display:flex;gap:20px;width:max-content;animation:tb-slide 60s linear infinite}
+.tb-marquee.rev{animation-direction:reverse;animation-duration:70s}
+.tb-marquee-wrap:hover .tb-marquee{animation-play-state:paused}
+@keyframes tb-slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tb-card{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.tb-card:hover{transform:translateY(-8px) rotate(-1deg)}
+.tb-float{animation:tb-float 6s ease-in-out infinite}
+@keyframes tb-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.tb-wave span{animation:tb-wave 1.4s ease-in-out infinite;transform-origin:center}
+.tb-wave span:nth-child(3n){animation-delay:.2s}.tb-wave span:nth-child(3n+1){animation-delay:.45s}
+@keyframes tb-wave{0%,100%{transform:scaleY(.6)}50%{transform:scaleY(1)}}
+.tb-btn{transition:transform .2s ease,opacity .2s ease}
+.tb-btn:hover{transform:scale(1.03)}.tb-btn:active{transform:scale(.97)}
+.tb-panel{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+@supports (animation-timeline: view()){
+.tb-reveal{opacity:1}
+@keyframes tb-reveal{from{opacity:0;transform:translateY(48px) scale(.98)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion: reduce){
+.tb-marquee,.tb-float,.tb-wave span,.tb-reveal{animation:none!important}
+.tb-card,.tb-panel,.tb-btn{transition:none}
+}
+@media (max-width: 720px){
+.tb-nav-links{display:none!important}
+}
+</style></head><body>
+<template id="tpl">
+
+<div class="tb" style="font-family: 'Poppins', system-ui, sans-serif; color: #1D1D1F; background: #FFFFFF; overflow-x: hidden">
+
+  <!-- Barre du haut -->
+  <header style="background: rgba(255,255,255,0.82); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid #EFEFF2">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+      <a href="#haut" aria-label="Treeblee, retour en haut" style="display: flex; align-items: center">
+        <img src="{{logo}}" alt="Treeblee." style="height: 24px; width: auto; display: block">
+      </a>
+      
+      <div style="display: flex; align-items: center; gap: 10px">
+        <a href="/sign-in" target="_top" style="text-decoration: none; font-size: 14px; font-weight: 600; color: #1D1D1F; padding: 10px 6px">Se connecter</a>
+        <a class="tb-btn" href="{{startHref}}" target="{{startTarget}}" rel="noopener" style="text-decoration: none; font-size: 14px; font-weight: 600; color: #FFFFFF; background: #111111; padding: 11px 18px; border-radius: 999px">Commencer</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Accueil -->
+  <section id="haut" style="max-width: 1200px; margin: 0 auto; padding: clamp(56px, 9vw, 120px) 20px 40px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 28px">
+    <div role="radiogroup" aria-label="Type d'espace" style="display: inline-flex; padding: 4px; border-radius: 999px; background: #F5F5F7; gap: 4px">
+      <button type="button" role="radio" aria-checked="{{familyChecked}}" onClick="{{pickFamily}}" style="{{familyPill}}">Famille</button>
+      <button type="button" role="radio" aria-checked="{{orgChecked}}" onClick="{{pickOrg}}" style="{{orgPill}}">Organisation</button>
+    </div>
+    <h1 style="margin: 0; font-weight: 700; font-size: clamp(44px, 8vw, 104px); line-height: 0.98; letter-spacing: -0.045em; max-width: 980px">Tous vos souvenirs<br>au même endroit<span style="color: {{accent}}">.</span></h1>
+    <p style="margin: 0; font-size: clamp(17px, 2vw, 21px); line-height: 1.5; color: #6E6E73; max-width: 620px">{{heroSub}}</p>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">
+      <sc-if value="{{isMobile}}" hint-placeholder-val="{{false}}"><a class="tb-btn" href="{{storeUrl}}" target="_blank" rel="noopener" style="text-decoration: none; font-size: 16px; font-weight: 600; color: #FFFFFF; background: #111111; padding: 16px 26px; border-radius: 999px; min-height: 52px; display: inline-flex; align-items: center">{{heroCta}}</a></sc-if><sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a href="https://apps.apple.com/app/id6835873662" target="_blank" rel="noopener" aria-label="Télécharger dans l’App Store" style="display:inline-flex;align-items:center;gap:10px;height:54px;min-width:180px;padding:0 18px 0 14px;box-sizing:border-box;background:#000000;border:1px solid #A6A6A6;border-radius:11px;text-decoration:none;color:#FFFFFF;font-family:'Poppins',system-ui,sans-serif"><svg width="22" height="26" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true" style="flex:none"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.1 5.8c.6-.8 1.1-1.8 1-2.8-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.7-1 2.7 1 .1 2-.5 2.7-1.3z"/></svg><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;text-align:left"><span style="font-size:11px;font-weight:500;letter-spacing:.01em">Télécharger dans</span><span style="font-size:21px;font-weight:600;letter-spacing:-.02em">l’App Store</span></span></a><a href="https://play.google.com/store/apps/details?id=com.treeblee.app" target="_blank" rel="noopener" aria-label="Disponible sur Google Play" style="display:inline-flex;align-items:center;gap:10px;height:54px;min-width:180px;padding:0 18px 0 14px;box-sizing:border-box;background:#000000;border:1px solid #A6A6A6;border-radius:11px;text-decoration:none;color:#FFFFFF;font-family:'Poppins',system-ui,sans-serif"><svg width="22" height="24" viewBox="0 0 23 25.4" aria-hidden="true" style="flex:none"><path fill="#4285F4" d="M1.2.6C.9.9.8 1.3.8 1.8v21.8c0 .5.1.9.4 1.2l12.1-12.1z"/><path fill="#34A853" d="M1.2.6l12.1 12.1 3.9-3.9L3.4.9C2.6.4 1.7.3 1.2.6z"/><path fill="#EA4335" d="M1.2 24.8l12.1-12.1 3.9 3.9-13.8 7.9c-.8.5-1.7.6-2.2.3z"/><path fill="#FBBC04" d="M17.2 8.8l-3.9 3.9 3.9 3.9 4.4-2.5c1.3-.7 1.3-2.1 0-2.8z"/></svg><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;text-align:left"><span style="font-size:11px;font-weight:500;letter-spacing:.01em">DISPONIBLE SUR</span><span style="font-size:21px;font-weight:600;letter-spacing:-.02em">Google Play</span></span></a></div></sc-if>
+      <a href="/join" target="_top" style="text-decoration: underline; text-underline-offset: 4px; font-size: 16px; font-weight: 600; color: #1D1D1F; padding: 15px 8px; min-height: 52px; display: inline-flex; align-items: center">J'ai reçu une invitation</a>
+    </div><p style="margin:16px 0 0;font-size:15px;color:#6b6b6b;text-align:center">Déjà un compte ? <a href="/sign-in" target="_top" style="color:#1E0B1A;font-weight:600;text-decoration:none">Se connecter</a></p>
+    <sc-if value="{{hasPhotos}}" hint-placeholder-val="{{false}}">
+      <div style="width: 100%; max-width: 1000px; display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 14px; align-items: center; margin-top: 18px">
+        <sc-for list="{{heroPhotos}}" as="hp" hint-placeholder-count="3">
+          <img class="tb-float" src="{{hp.src}}" alt="{{hp.alt}}" style="width: 100%; height: {{hp.h}}; object-fit: cover; border-radius: 28px; display: block">
+        </sc-for>
+      </div>
+    </sc-if>
+  </section>
+
+  <!-- Souvenirs qui défilent -->
+  <section aria-label="Exemples de souvenirs" class="tb-marquee-wrap" style="padding: 24px 0 72px; display: flex; flex-direction: column; gap: 20px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)">
+    <div class="tb-marquee">
+      <sc-for list="{{rowA}}" as="card" hint-placeholder-count="8">
+        <article class="tb-card" style="width: 248px; flex: none; border-radius: 28px; background: {{card.bg}}; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <span style="font-size: 12px; font-weight: 600; color: #1D1D1F; background: rgba(255,255,255,0.85); padding: 5px 11px; border-radius: 999px">{{card.kind}}</span>
+            <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: {{accent}}"></span>
+          </div>
+          <div style="height: 150px; border-radius: 20px; background: rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center; overflow: hidden">
+            <sc-if value="{{card.photo}}" hint-placeholder-val="{{false}}">
+              <img src="{{card.photo}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block">
+            </sc-if>
+            <sc-if value="{{card.isWave}}" hint-placeholder-val="{{false}}">
+              <div class="tb-wave" aria-hidden="true" style="display: flex; align-items: center; gap: 4px; height: 64px">
+                <sc-for list="{{bars}}" as="bar" hint-placeholder-count="16">
+                  <span style="display: block; width: 4px; border-radius: 2px; height: {{bar.h}}; background: {{accent}}"></span>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{card.isIcon}}" hint-placeholder-val="{{true}}">
+              <svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{card.path}}"></path></svg>
+            </sc-if>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px; text-align: left">
+            <span style="font-size: 16px; font-weight: 600; letter-spacing: -0.01em">{{card.title}}</span>
+            <span style="font-size: 13px; color: #6E6E73">{{card.date}}</span>
+          </div>
+        </article>
+      </sc-for>
+    </div>
+    <div class="tb-marquee rev">
+      <sc-for list="{{rowB}}" as="card" hint-placeholder-count="8">
+        <article class="tb-card" style="width: 248px; flex: none; border-radius: 28px; background: {{card.bg}}; padding: 18px; display: flex; align-items: center; gap: 14px">
+          <div style="width: 56px; height: 56px; flex: none; border-radius: 18px; background: rgba(255,255,255,0.75); display: flex; align-items: center; justify-content: center">
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{card.path}}"></path></svg>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px; text-align: left; min-width: 0">
+            <span style="font-size: 15px; font-weight: 600">{{card.title}}</span>
+            <span style="font-size: 13px; color: #6E6E73">{{card.date}}</span>
+          </div>
+        </article>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- Découvrir : on glisse -->
+  <section id="decouvrir" style="padding: 72px 0 96px; background: #F5F5F7">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px 36px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 10px; max-width: 640px">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #6E6E73">Glissez pour découvrir</span>
+        <h2 style="margin: 0; font-size: clamp(32px, 5vw, 56px); line-height: 1.04; font-weight: 700; letter-spacing: -0.035em">{{discoverTitle}}</h2>
+      </div>
+      <div style="display: flex; gap: 10px">
+        <button type="button" aria-label="Précédent" onClick="{{prev}}" class="tb-btn" style="width: 48px; height: 48px; border-radius: 24px; border: 1.5px solid #1D1D1F; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+        </button>
+        <button type="button" aria-label="Suivant" onClick="{{next}}" class="tb-btn" style="width: 48px; height: 48px; border-radius: 24px; border: 1.5px solid #1D1D1F; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="tb-track" data-track="1" onScroll="{{onScroll}}" onPointerDown="{{dragStart}}" onPointerMove="{{dragMove}}" onPointerUp="{{dragEnd}}" onPointerLeave="{{dragEnd}}" style="display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px max(20px, calc((100vw - 1200px) / 2 + 20px)) 8px; cursor: grab; user-select: none">
+      <sc-for list="{{panels}}" as="p" hint-placeholder-count="5">
+        <article class="tb-panel" style="flex: none; width: min(86vw, 520px); height: 560px; scroll-snap-align: center; border-radius: 36px; background: #FFFFFF; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; overflow: hidden">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 14px; font-weight: 700; color: {{accentText}}">{{p.num}}</span>
+            <h3 style="margin: 0; font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em">{{p.title}}</h3>
+            <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #6E6E73">{{p.text}}</p>
+          </div>
+
+          <div class="tb-float" style="border-radius: 26px; background: {{tint}}; height: 260px; padding: 22px; display: flex; flex-direction: column; justify-content: center; gap: 12px">
+            <sc-if value="{{p.isTree}}" hint-placeholder-val="{{false}}">
+              <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 6px">
+                <sc-if value="{{isFamily}}" hint-placeholder-val="{{true}}">
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                    <span style="display: inline-flex; align-items: center; gap: 6px; background: #FFFFFF; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 500"><span style="width: 14px; height: 3px; border-radius: 2px; background: #D70015"></span>Famille</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; background: #FFFFFF; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 500"><span style="width: 14px; height: 3px; border-radius: 2px; background: #FFA200"></span>Alliance</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; background: #FFFFFF; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 500"><span style="width: 14px; height: 3px; border-radius: 2px; background: #2E6BFF"></span>Moi</span>
+                  </div>
+                  <svg viewBox="0 0 400 236" width="100%" style="display: block; max-height: 190px" font-family="Poppins, system-ui, sans-serif"><path d="M200 26 V80 H150 V91" fill="none" stroke="#D70015" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M200 112 V164 H160 V179" fill="none" stroke="#2E6BFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M200 112 V164 H240 V179" fill="none" stroke="#D70015" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><line x1="150" y1="26" x2="250" y2="26" stroke="#FFA200" stroke-width="2.5" stroke-linecap="round"></line><circle cx="200" cy="26" r="9" fill="#FFFFFF"></circle><path d="M200 30.5 l-4.5 -4.5 a3 3 0 0 1 4.5 -4 a3 3 0 0 1 4.5 4z" fill="#FFA200"></path><line x1="150" y1="112" x2="250" y2="112" stroke="#FFA200" stroke-width="2.5" stroke-linecap="round"></line><circle cx="200" cy="112" r="9" fill="#FFFFFF"></circle><path d="M200 116.5 l-4.5 -4.5 a3 3 0 0 1 4.5 -4 a3 3 0 0 1 4.5 4z" fill="#FFA200"></path><clipPath id="tbc-papi"><circle cx="150" cy="26" r="21"></circle></clipPath><circle cx="150" cy="26" r="24" fill="#FFFFFF"></circle><circle cx="150" cy="26" r="21" fill="#F5F5F7"></circle><image href="{{faces.papi}}" x="129" y="5" width="42" height="42" preserveAspectRatio="xMidYMid slice" clip-path="url(#tbc-papi)"></image><circle cx="150" cy="26" r="21" fill="none" stroke="#D70015" stroke-width="3"></circle><clipPath id="tbc-mamie"><circle cx="250" cy="26" r="21"></circle></clipPath><circle cx="250" cy="26" r="24" fill="#FFFFFF"></circle><circle cx="250" cy="26" r="21" fill="#F5F5F7"></circle><image href="{{faces.mamie}}" x="229" y="5" width="42" height="42" preserveAspectRatio="xMidYMid slice" clip-path="url(#tbc-mamie)"></image><circle cx="250" cy="26" r="21" fill="none" stroke="#FFA200" stroke-width="3"></circle><clipPath id="tbc-claire"><circle cx="150" cy="112" r="21"></circle></clipPath><circle cx="150" cy="112" r="24" fill="#FFFFFF"></circle><circle cx="150" cy="112" r="21" fill="#F5F5F7"></circle><image href="{{faces.claire}}" x="129" y="91" width="42" height="42" preserveAspectRatio="xMidYMid slice" clip-path="url(#tbc-claire)"></image><circle cx="150" cy="112" r="21" fill="none" stroke="#D70015" stroke-width="3"></circle><clipPath id="tbc-paul"><circle cx="250" cy="112" r="21"></circle></clipPath><circle cx="250" cy="112" r="24" fill="#FFFFFF"></circle><circle cx="250" cy="112" r="21" fill="#F5F5F7"></circle><image href="{{faces.paul}}" x="229" y="91" width="42" height="42" preserveAspectRatio="xMidYMid slice" clip-path="url(#tbc-paul)"></image><circle cx="250" cy="112" r="21" fill="none" stroke="#FFA200" stroke-width="3"></circle><clipPath id="tbc-moi"><circle cx="160" cy="196" r="17"></circle></clipPath><circle cx="160" cy="196" r="20" fill="#FFFFFF"></circle><circle cx="160" cy="196" r="17" fill="#F5F5F7"></circle><image href="{{faces.moi}}" x="143" y="179" width="34" height="34" preserveAspectRatio="xMidYMid slice" clip-path="url(#tbc-moi)"></image><circle cx="160" cy="196" r="17" fill="none" stroke="#2E6BFF" stroke-width="3"></circle><clipPath id="tbc-tom"><circle cx="240" cy="196" r="17"></circle></clipPath><circle cx="240" cy="196" r="20" fill="#FFFFFF"></circle><circle cx="240" cy="196" r="17" fill="#F5F5F7"></circle><image href="{{faces.tom}}" x="223" y="179" width="34" height="34" preserveAspectRatio="xMidYMid slice" clip-path="url(#tbc-tom)"></image><circle cx="240" cy="196" r="17" fill="none" stroke="#D70015" stroke-width="3"></circle><text x="150" y="61" text-anchor="middle" font-size="11" font-weight="600" fill="#1D1D1F">Papi</text><text x="250" y="61" text-anchor="middle" font-size="11" font-weight="600" fill="#1D1D1F">Mamie</text><text x="150" y="147" text-anchor="middle" font-size="11" font-weight="600" fill="#1D1D1F">Claire</text><text x="250" y="147" text-anchor="middle" font-size="11" font-weight="600" fill="#1D1D1F">Paul</text><text x="160" y="229" text-anchor="middle" font-size="10" font-weight="600" fill="#2E6BFF">Moi</text><text x="240" y="229" text-anchor="middle" font-size="10" font-weight="600" fill="#1D1D1F">Tom</text></svg>
+                </sc-if>
+                <sc-if value="{{isOrg}}" hint-placeholder-val="{{false}}">
+                  <svg viewBox="0 0 400 210" width="100%" style="display: block; max-height: 210px" font-family="Poppins, system-ui, sans-serif">
+                    <path d="M200 41 V66 H120 V89" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M200 41 V66 H280 V89" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M120 127 V145 H75 V160" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M120 127 V145 H165 V160" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <clipPath id="tbc-sarah"><circle cx="200" cy="22" r="19"></circle></clipPath><circle cx="200" cy="22" r="19" fill="#F5F5F7"></circle><image href="{{faces.sarah}}" x="181" y="3" width="38" height="38" preserveAspectRatio="xMidYMid slice" clip-path="url(#tbc-sarah)"></image><circle cx="200" cy="22" r="19" fill="none" stroke="#1D1D1F" stroke-width="2.5"></circle>
+                    <clipPath id="tbc-opaul"><circle cx="120" cy="108" r="19"></circle></clipPath><circle cx="120" cy="108" r="19" fill="#F5F5F7"></circle><image href="{{faces.opaul}}" x="101" y="89" width="38" height="38" preserveAspectRatio="xMidYMid slice" clip-path="url(#tbc-opaul)"></image><circle cx="120" cy="108" r="19" fill="none" stroke="#1D1D1F" stroke-width="2.5"></circle>
+                    <clipPath id="tbc-marie"><circle cx="280" cy="108" r="19"></circle></clipPath><circle cx="280" cy="108" r="19" fill="#F5F5F7"></circle><image href="{{faces.marie}}" x="261" y="89" width="38" height="38" preserveAspectRatio="xMidYMid slice" clip-path="url(#tbc-marie)"></image><circle cx="280" cy="108" r="19" fill="none" stroke="#1D1D1F" stroke-width="2.5"></circle>
+                    <clipPath id="tbc-ines"><circle cx="75" cy="176" r="16"></circle></clipPath><circle cx="75" cy="176" r="16" fill="#F5F5F7"></circle><image href="{{faces.ines}}" x="59" y="160" width="32" height="32" preserveAspectRatio="xMidYMid slice" clip-path="url(#tbc-ines)"></image><circle cx="75" cy="176" r="16" fill="none" stroke="#1D1D1F" stroke-width="2.5"></circle>
+                    <clipPath id="tbc-karim"><circle cx="165" cy="176" r="16"></circle></clipPath><circle cx="165" cy="176" r="16" fill="#F5F5F7"></circle><image href="{{faces.karim}}" x="149" y="160" width="32" height="32" preserveAspectRatio="xMidYMid slice" clip-path="url(#tbc-karim)"></image><circle cx="165" cy="176" r="16" fill="none" stroke="#1D1D1F" stroke-width="2.5"></circle>
+                    <text x="228" y="20" font-size="11" font-weight="600" fill="#1D1D1F">Sarah</text>
+                    <text x="228" y="33" font-size="9" fill="#6E6E73">Direction</text>
+                    <text x="148" y="106" font-size="11" font-weight="600" fill="#1D1D1F">Paul</text>
+                    <text x="148" y="119" font-size="9" fill="#6E6E73">Responsable</text>
+                    <text x="308" y="106" font-size="11" font-weight="600" fill="#1D1D1F">Marie</text>
+                    <text x="308" y="119" font-size="9" fill="#6E6E73">Responsable</text>
+                    <text x="75" y="204" text-anchor="middle" font-size="10" font-weight="600" fill="#1D1D1F">Inès</text>
+                    <text x="165" y="204" text-anchor="middle" font-size="10" font-weight="600" fill="#1D1D1F">Karim</text>
+                  </svg>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{p.isFeed}}" hint-placeholder-val="{{false}}">
+              <div aria-hidden="true" style="background: #FFFFFF; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <div style="width: 34px; height: 34px; border-radius: 17px; background: {{accent}}; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{feed.i}}</div>
+                  <div style="display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 600">{{feed.who}}</span><span style="font-size: 11px; color: #6E6E73">{{feed.when}}</span></div>
+                </div>
+                <div style="height: 96px; border-radius: 14px; background: #F5F5F7; display: flex; align-items: center; justify-content: center; overflow: hidden">
+                  <sc-if value="{{feed.photo}}" hint-placeholder-val="{{false}}"><img src="{{feed.photo}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if>
+                  <sc-if value="{{feed.noPhoto}}" hint-placeholder-val="{{true}}"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5zM8.5 10.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 20"></path></svg></sc-if>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #1D1D1F">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="{{accent}}" stroke="none"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.4 5 7 5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.6 0 5.8 3.6 4.5 6.8C19.5 16.4 12 21 12 21z"></path></svg>
+                  <span>{{feed.likes}}</span>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{p.isGrid}}" hint-placeholder-val="{{false}}">
+              <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 8px">
+                <span style="font-size: 13px; font-weight: 700">{{gridYear}}</span>
+                <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+                  <sc-for list="{{gridCells}}" as="c" hint-placeholder-count="8">
+                    <div style="aspect-ratio: 1; border-radius: 12px; background: {{c.bg}}; overflow: hidden"><sc-if value="{{c.photo}}" hint-placeholder-val="{{false}}"><img src="{{c.photo}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if></div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{p.isDates}}" hint-placeholder-val="{{false}}">
+              <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 8px">
+                <sc-for list="{{dates}}" as="d" hint-placeholder-count="3">
+                  <div style="background: #FFFFFF; border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 12px">
+                    <div style="width: 40px; display: flex; flex-direction: column; align-items: center"><span style="font-size: 17px; font-weight: 700; line-height: 1">{{d.day}}</span><span style="font-size: 10px; color: #6E6E73">{{d.month}}</span></div>
+                    <span style="font-size: 13px; font-weight: 500">{{d.text}}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{p.isAsk}}" hint-placeholder-val="{{false}}">
+              <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 10px">
+                <div style="align-self: flex-end; max-width: 85%; background: #111111; color: #FFFFFF; border-radius: 18px 18px 4px 18px; padding: 10px 14px; font-size: 13px">{{ask.q}}</div>
+                <div style="align-self: flex-start; max-width: 85%; background: #FFFFFF; border-radius: 18px 18px 18px 4px; padding: 10px 14px; font-size: 13px; display: flex; flex-direction: column; gap: 8px">
+                  <span>{{ask.a}}</span>
+                  <div style="display: flex; gap: 6px">
+                    <sc-for list="{{askThumbs}}" as="th" hint-placeholder-count="3">
+                      <div style="width: 54px; height: 54px; border-radius: 10px; background: {{th.bg}}; overflow: hidden"><sc-if value="{{th.photo}}" hint-placeholder-val="{{false}}"><img src="{{th.photo}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if></div>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </article>
+      </sc-for>
+    </div>
+
+    <div style="max-width: 1200px; margin: 28px auto 0; padding: 0 20px">
+      <div aria-hidden="true" style="height: 3px; border-radius: 2px; background: #E8E8ED; overflow: hidden">
+        <div data-progress="1" style="height: 3px; border-radius: 2px; background: #1D1D1F; width: {{progress}}; transition: width .15s linear"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- La question -->
+  <section style="max-width: 1100px; margin: 0 auto; padding: clamp(96px, 14vw, 180px) 20px; text-align: center">
+    <p class="tb-reveal" style="margin: 0; font-size: clamp(34px, 6vw, 76px); line-height: 1.05; font-weight: 700; letter-spacing: -0.04em">{{question1}}<span style="color: {{accent}}">{{question2}}</span></p>
+    <p class="tb-reveal" style="margin: 28px auto 0; font-size: clamp(17px, 2vw, 21px); color: #6E6E73; max-width: 560px; line-height: 1.5">Avec Treeblee, oui. Tout est rangé par année, par personne et par événement.</p>
+  </section>
+
+  <!-- Privé -->
+  <section id="prive" style="max-width: 1200px; margin: 0 auto; padding: 0 20px 120px">
+    <div class="tb-reveal" style="border-radius: 40px; background: {{tint}}; padding: clamp(32px, 6vw, 72px); display: flex; flex-direction: column; gap: 36px">
+      <div style="display: flex; flex-direction: column; gap: 12px; max-width: 640px">
+        <h2 style="margin: 0; font-size: clamp(32px, 5vw, 56px); line-height: 1.04; font-weight: 700; letter-spacing: -0.035em">Privé, par nature<span style="color: {{accent}}">.</span></h2>
+        <p style="margin: 0; font-size: 18px; line-height: 1.5; color: #3A3A3C">{{privateText}}</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+        <div style="background: #FFFFFF; border-radius: 26px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-5.5 7-12a7 7 0 1 0-14 0c0 6.5 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"></path></svg>
+          <span style="font-size: 17px; font-weight: 600">Hébergé à Paris</span>
+          <span style="font-size: 14px; color: #6E6E73; line-height: 1.5">Vos souvenirs restent en France, selon les règles européennes de protection des données.</span>
+        </div>
+        <div style="background: #FFFFFF; border-radius: 26px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10V8a6 6 0 1 1 12 0v2M5 10h14v11H5zM12 14.5v3"></path></svg>
+          <span style="font-size: 17px; font-weight: 600">Sur invitation seulement</span>
+          <span style="font-size: 14px; color: #6E6E73; line-height: 1.5">On entre dans un espace avec un lien personnel. Personne d'autre ne voit vos souvenirs.</span>
+        </div>
+        <div style="background: #FFFFFF; border-radius: 26px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"></path></svg>
+          <span style="font-size: 17px; font-weight: 600">Vos souvenirs restent à vous</span>
+          <span style="font-size: 14px; color: #6E6E73; line-height: 1.5">Téléchargez tout quand vous voulez. Sans abonnement, rien n'est supprimé.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tarifs -->
+  <section id="tarifs" style="max-width: 1200px; margin: 0 auto; padding: 0 20px 120px; display: flex; flex-direction: column; align-items: center; gap: 32px">
+    <div style="text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center">
+      <h2 style="margin: 0; font-size: clamp(32px, 5vw, 56px); line-height: 1.04; font-weight: 700; letter-spacing: -0.035em">Un espace, pour tout le monde<span style="color: {{accent}}">.</span></h2>
+      <sc-if value="{{isFamily}}" hint-placeholder-val="{{true}}"><p style="margin: 0; font-size: 18px; color: #6E6E73">Un seul abonnement pour tout l'espace. Le premier mois est offert.</p></sc-if>
+    </div>
+    <sc-if value="{{isFamily}}" hint-placeholder-val="{{true}}">
+    <div role="radiogroup" aria-label="Période" style="display: inline-flex; padding: 4px; border-radius: 999px; background: #F5F5F7; gap: 4px">
+      <button type="button" role="radio" aria-checked="{{monthChecked}}" onClick="{{pickMonth}}" style="{{monthPill}}">Mensuel</button>
+      <button type="button" role="radio" aria-checked="{{yearChecked}}" onClick="{{pickYear}}" style="{{yearPill}}">Annuel <span style="color: {{accentText}}; font-weight: 700">−16 %</span></button>
+    </div>
+    <div style="width: 100%; max-width: 420px; border-radius: 36px; background: {{tint}}; padding: 32px; display: flex; flex-direction: column; gap: 18px">
+      <span style="align-self: flex-start; font-size: 12px; font-weight: 600; color: #1D1D1F; background: #FFFFFF; padding: 6px 12px; border-radius: 999px">Recommandé pour commencer</span>
+      <span style="font-size: 17px; font-weight: 600">Treeblee 100 Go</span>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 56px; font-weight: 700; letter-spacing: -0.04em; line-height: 1">{{first.price}}</span>
+        <span style="font-size: 14px; color: #3A3A3C">{{first.per}}</span>
+      </div>
+      <span style="font-size: 14px; color: #3A3A3C; line-height: 1.5">Environ 65 000 photos ou 35 heures de vidéo. Membres illimités, gratuits pour eux.</span>
+      <div style="display:flex;flex-direction:column;gap:10px;width:100%"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a href="https://apps.apple.com/app/id6835873662" target="_blank" rel="noopener" aria-label="Télécharger dans l’App Store" style="display:inline-flex;align-items:center;gap:10px;height:54px;min-width:180px;padding:0 18px 0 14px;box-sizing:border-box;background:#000000;border:1px solid #A6A6A6;border-radius:11px;text-decoration:none;color:#FFFFFF;font-family:'Poppins',system-ui,sans-serif"><svg width="22" height="26" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true" style="flex:none"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.1 5.8c.6-.8 1.1-1.8 1-2.8-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.7-1 2.7 1 .1 2-.5 2.7-1.3z"/></svg><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;text-align:left"><span style="font-size:11px;font-weight:500;letter-spacing:.01em">Télécharger dans</span><span style="font-size:21px;font-weight:600;letter-spacing:-.02em">l’App Store</span></span></a><a href="https://play.google.com/store/apps/details?id=com.treeblee.app" target="_blank" rel="noopener" aria-label="Disponible sur Google Play" style="display:inline-flex;align-items:center;gap:10px;height:54px;min-width:180px;padding:0 18px 0 14px;box-sizing:border-box;background:#000000;border:1px solid #A6A6A6;border-radius:11px;text-decoration:none;color:#FFFFFF;font-family:'Poppins',system-ui,sans-serif"><svg width="22" height="24" viewBox="0 0 23 25.4" aria-hidden="true" style="flex:none"><path fill="#4285F4" d="M1.2.6C.9.9.8 1.3.8 1.8v21.8c0 .5.1.9.4 1.2l12.1-12.1z"/><path fill="#34A853" d="M1.2.6l12.1 12.1 3.9-3.9L3.4.9C2.6.4 1.7.3 1.2.6z"/><path fill="#EA4335" d="M1.2 24.8l12.1-12.1 3.9 3.9-13.8 7.9c-.8.5-1.7.6-2.2.3z"/><path fill="#FBBC04" d="M17.2 8.8l-3.9 3.9 3.9 3.9 4.4-2.5c1.3-.7 1.3-2.1 0-2.8z"/></svg><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;text-align:left"><span style="font-size:11px;font-weight:500;letter-spacing:.01em">DISPONIBLE SUR</span><span style="font-size:21px;font-weight:600;letter-spacing:-.02em">Google Play</span></span></a></div><span style="font-size:13px;color:#6b6b6b;text-align:center;line-height:1.4">Le premier mois est offert. L’abonnement se prend dans l’app, avec votre compte Apple ou Google.</span></div>
+    </div>
+    <button type="button" onClick="{{toggleMore}}" aria-expanded="{{moreExpanded}}" style="border: none; background: transparent; cursor: pointer; font-size: 15px; font-weight: 600; color: #1D1D1F; text-decoration: underline; padding: 12px; min-height: 44px">{{moreLabel}}</button>
+    <sc-if value="{{showMore}}" hint-placeholder-val="{{false}}">
+    <div style="width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+      <sc-for list="{{others}}" as="plan" hint-placeholder-count="3">
+        <div class="tb-card" style="border-radius: 32px; background: #F5F5F7; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+          <span style="font-size: 15px; font-weight: 600">Treeblee {{plan.go}}</span>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 40px; font-weight: 700; letter-spacing: -0.03em; line-height: 1">{{plan.price}}</span>
+            <span style="font-size: 13px; color: #6E6E73">{{plan.per}}</span>
+          </div>
+          <div aria-hidden="true" style="height: 6px; border-radius: 3px; background: #E8E8ED; overflow: hidden"><div style="height: 6px; border-radius: 3px; background: {{accent}}; width: {{plan.bar}}"></div></div>
+          <span style="font-size: 13px; color: #3A3A3C; line-height: 1.5">{{plan.hint}}</span>
+        </div>
+      </sc-for>
+    </div>
+    </sc-if>
+    </sc-if>
+    <sc-if value="{{isOrg}}" hint-placeholder-val="{{false}}">
+      <div style="width: 100%; max-width: 520px; border-radius: 36px; background: {{tint}}; padding: 32px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start">
+        <span style="font-size: 12px; font-weight: 600; color: #1D1D1F; background: #FFFFFF; padding: 6px 12px; border-radius: 999px">Entreprises, CSE, associations</span>
+        <span style="font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15">Une offre sur mesure, sur devis.</span>
+        <span style="font-size: 15px; color: #3A3A3C; line-height: 1.5">Vous offrez Treeblee à vos membres ou à vos équipes avec des codes valables 1 an. Dites-nous combien vous êtes : nous vous répondons sous 24 h.</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <a class="tb-btn" href="/devis" target="_top" style="text-decoration: none; font-size: 15px; font-weight: 600; color: #FFFFFF; background: #111111; padding: 14px 22px; border-radius: 999px">Demander un devis</a>
+          <a class="tb-btn" href="/activer" target="_top" style="text-decoration: none; font-size: 15px; font-weight: 600; color: #1D1D1F; background: #FFFFFF; padding: 14px 22px; border-radius: 999px">J’ai un code d’activation</a>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{isFamily}}" hint-placeholder-val="{{true}}"><span style="font-size: 12px; color: #6E6E73">Prix TTC. Sans engagement, résiliable à tout moment.</span></sc-if>
+  </section>
+
+
+  <!-- Fin -->
+  <footer style="border-top: 1px solid #EFEFF2; padding: 32px 20px 40px"><div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: center; font-size: 13px"><a href="/guides" target="_top" style="color: #6E6E73; text-decoration: none">Guides</a><a href="/nos-engagements" target="_top" style="color: #6E6E73; text-decoration: none">Nos engagements</a><a href="/cgu" target="_top" style="color: #6E6E73; text-decoration: none">Conditions d’utilisation</a><a href="/cgv" target="_top" style="color: #6E6E73; text-decoration: none">Conditions de vente</a><a href="/confidentialite" target="_top" style="color: #6E6E73; text-decoration: none">Confidentialité</a><a href="/mentions-legales" target="_top" style="color: #6E6E73; text-decoration: none">Mentions légales</a><a href="/supprimer-mon-compte" target="_top" style="color: #6E6E73; text-decoration: none">Supprimer mon compte</a><a href="mailto:contact@treeblee.com" style="color: #6E6E73; text-decoration: none">contact@treeblee.com</a></div><p style="margin: 14px 0 0; text-align: center; font-size: 12px; color: #8E8E93">© 2026 LOESMECOMPANY · Treeblee</p></footer>
+  
+
+  
+</div>
+</template>
+<div id="app"></div>
+<script>
+class DCLogic { constructor(props){ this.props = props || {}; this.state = {}; } setState(p){ Object.assign(this.state, p); render(); } }
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { space: 'family', period: 'month', progress: 0.2, more: false };
+    this.drag = null;
+  }
+  pill(on, accent) {
+    return 'border: none; cursor: pointer; padding: 10px 20px; min-height: 44px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #1D1D1F; '
+      + (on ? 'background: #FFFFFF; box-shadow: 0 0 0 2px ' + accent + ', 0 4px 14px rgba(0,0,0,0.06);' : 'background: transparent;');
+  }
+  scrollTrack(e, dir) {
+    var wrap = e.currentTarget.closest('section');
+    var track = wrap ? wrap.querySelector('[data-track]') : null;
+    if (!track) return;
+    var panel = track.querySelector('article');
+    var step = panel ? panel.getBoundingClientRect().width + 20 : 400;
+    track.scrollBy({ left: dir * step, behavior: 'smooth' });
+  }
+  renderVals() {
+    var TB_DEV = (function(){ var u = (navigator.userAgent||''); var ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1); var and = /Android/.test(u); return { mobile: ios || and, url: ios ? 'https://apps.apple.com/app/id6835873662' : (and ? 'https://play.google.com/store/apps/details?id=com.treeblee.app' : 'https://apps.apple.com/app/id6835873662') }; })();
+    var fam = this.state.space === 'family';
+    var accent = fam ? '#F5007F' : '#12503B';
+    var accentText = fam ? '#C8006A' : '#12503B';
+    var tint = fam ? '#FFEAF4' : '#E7F0EC';
+    var year = this.state.period === 'year';
+    var P = {
+      photo: 'M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5zM8.5 10.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 20',
+      recipe: 'M4 11h16M5 11a7 7 0 0 0 14 0M12 4v3M8 5.5l1 2M16 5.5l-1 2M7 21h10',
+      news: 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5',
+      cake: 'M4 21h16M5 21v-8h14v8M12 13V9M12 6.5c.8 0 1.3-.6 1.3-1.3S12 3 12 3s-1.3 1.5-1.3 2.2c0 .7.5 1.3 1.3 1.3zM5 16.5c2.3 0 2.3 1.5 4.7 1.5s2.3-1.5 4.6-1.5 2.4 1.5 4.7 1.5',
+      video: 'M3 6h12v12H3zM15 10l6-3v10l-6-3',
+      voice: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+      tree: 'M12 3v18M12 8l-5 4M12 8l5 4M12 14l-4 3M12 14l4 3'
+    };
+    // Photos libres de droit (créées par IA) : remplies seulement dans la version du site (le canevas n'en charge pas).
+    var PH = {"breakfast":"/site/breakfast.jpg","album":"/site/album.jpg","baking":"/site/baking.jpg","grandpa":"/site/grandpa.jpg","selfie":"/site/selfie.jpg","cake":"/site/cake.jpg","beach":"/site/beach.jpg","team":"","volunteers":""};
+    var FACES = {"papi":"/site/face-papi.jpg","mamie":"/site/face-mamie.jpg","claire":"/site/face-claire.jpg","paul":"/site/face-paul.jpg","moi":"/site/face-moi.jpg","tom":"/site/face-tom.jpg","sarah":"/site/face-sarah.jpg","opaul":"/site/face-opaul.jpg","marie":"/site/face-marie.jpg","ines":"/site/face-ines.jpg","karim":"/site/face-karim.jpg"};
+    var famCards = [
+      { kind: 'Photo', title: 'Noël chez Mamie', date: '24 décembre 1998', bg: '#FFEAF4', path: P.photo },
+      { kind: 'Vocal', title: 'La voix de Papi', date: 'Biarritz, 1987', bg: '#F5F5F7', wave: true },
+      { kind: 'Recette', title: 'Le gâteau du dimanche', date: 'Transmise par Mamie', bg: '#FFF4E4', path: P.recipe },
+      { kind: 'Nouvelle', title: 'Léa a eu son bac !', date: 'Juillet 2026', bg: '#EAF1FF', path: P.news },
+      { kind: 'Anniversaire', title: 'Les 80 ans de Papi', date: '12 mars', bg: '#FFEAF4', path: P.cake },
+      { kind: 'Vidéo', title: 'Les premiers pas de Tom', date: 'Mai 2019', bg: '#E7F0EC', path: P.video },
+      { kind: 'Photo', title: 'Le mariage', date: 'Juin 1972', bg: '#F5F5F7', path: P.photo }
+    ];
+    var orgCards = [
+      { kind: 'Photo', title: 'Le séminaire d’été', date: 'Juin 2025', bg: '#E7F0EC', path: P.photo },
+      { kind: 'Vocal', title: 'Le mot de la présidente', date: 'Assemblée 2024', bg: '#F5F5F7', wave: true },
+      { kind: 'Nouvelle', title: 'Bienvenue à Inès', date: 'Arrivée en septembre', bg: '#EAF1FF', path: P.news },
+      { kind: 'Anniversaire', title: 'Les 20 ans de l’association', date: '1er octobre', bg: '#E7F0EC', path: P.cake },
+      { kind: 'Vidéo', title: 'La régate solidaire', date: 'Avril 2026', bg: '#FFF4E4', path: P.video },
+      { kind: 'Photo', title: 'La première équipe', date: '2006', bg: '#F5F5F7', path: P.photo },
+      { kind: 'Photo', title: 'Le gala de fin d’année', date: 'Décembre 2025', bg: '#E7F0EC', path: P.photo }
+    ];
+    var famPhoto = { 'Noël chez Mamie': PH.album, 'Le gâteau du dimanche': PH.baking, 'Léa a eu son bac !': PH.selfie, 'Les 80 ans de Papi': PH.cake, 'Les premiers pas de Tom': PH.beach, 'Le mariage': PH.album };
+    var orgPhoto = { 'Le séminaire d’été': PH.team, 'Les 20 ans de l’association': PH.cake, 'La régate solidaire': PH.volunteers, 'La première équipe': PH.volunteers, 'Le gala de fin d’année': PH.team };
+    var cards = (fam ? famCards : orgCards).map(function (c) {
+      var photo = (fam ? famPhoto : orgPhoto)[c.title] || '';
+      return Object.assign({}, c, { photo: photo, isWave: !!c.wave && !photo, isIcon: !c.wave && !photo });
+    });
+    var small = (fam ? famCards : orgCards).slice().reverse().map(function (c) {
+      return Object.assign({}, c, { path: c.path || P.voice });
+    });
+    var heights = [22, 38, 54, 30, 60, 44, 26, 50, 36, 58, 28, 46, 34, 52, 24, 40];
+    var self = this;
+
+    var panels = fam ? [
+      { num: '01', title: 'L’arbre de la famille', text: 'Toute la famille, génération après génération. Chacun a sa fiche, ses dates et ses souvenirs.', isTree: true },
+      { num: '02', title: 'La discussion, rien qu’entre vous', text: 'Les messages de chacun, les photos du week-end, les vocaux de Mamie, les sondages pour le prochain dîner.', isFeed: true },
+      { num: '03', title: 'Les souvenirs, rangés pour toujours', text: 'Photos, vidéos, vocaux et recettes, classés par année, par personne et par événement.', isGrid: true },
+      { num: '04', title: 'Les anniversaires, sans oubli', text: 'Treeblee vous prévient le matin, et vous propose de partager un souvenir.', isDates: true },
+      { num: '05', title: 'Demandez, il retrouve', text: 'L’assistant retrouve un souvenir en quelques secondes.', isAsk: true }
+    ] : [
+      { num: '01', title: 'L’organigramme', text: 'Toute l’organisation, équipe par équipe. Chacun a sa fiche et ses souvenirs.', isTree: true },
+      { num: '02', title: 'La discussion de l’organisation', text: 'Les messages de l’équipe, les photos des événements, les sondages pour la prochaine réunion.', isFeed: true },
+      { num: '03', title: 'La mémoire de l’organisation', text: 'Photos, vidéos et vocaux, classés par année, par personne et par événement.', isGrid: true },
+      { num: '04', title: 'Les dates qui comptent', text: 'Anniversaires des membres et grands rendez-vous, rappelés le matin.', isDates: true },
+      { num: '05', title: 'Demandez, il retrouve', text: 'L’assistant retrouve un souvenir en quelques secondes.', isAsk: true }
+    ];
+
+    var ring = accent;
+    var treeRows = fam ? [
+      { line: false, people: [{ i: 'JM', n: 'Papi', ring: ring }, { i: 'AM', n: 'Mamie', ring: ring }] },
+      { line: true, people: [{ i: 'CL', n: 'Claire', ring: '#C7C7CC' }, { i: 'PL', n: 'Paul', ring: '#C7C7CC' }] },
+      { line: true, people: [{ i: 'LÉ', n: 'Léa', ring: '#C7C7CC' }, { i: 'TO', n: 'Tom', ring: '#C7C7CC' }, { i: 'NI', n: 'Nina', ring: '#C7C7CC' }] }
+    ] : [
+      { line: false, people: [{ i: 'SA', n: 'Présidence', ring: ring }] },
+      { line: true, people: [{ i: 'MA', n: 'Bureau', ring: '#C7C7CC' }, { i: 'JD', n: 'Trésorerie', ring: '#C7C7CC' }] },
+      { line: true, people: [{ i: 'IN', n: 'Inès', ring: '#C7C7CC' }, { i: 'KA', n: 'Karim', ring: '#C7C7CC' }, { i: 'LU', n: 'Lucie', ring: '#C7C7CC' }] }
+    ];
+
+    var plansData = [
+      { go: '100 Go', m: '6,99 €', y: '69,99 €', ym: '5,83 €', bar: '20%', hint: 'Pour bien commencer : des milliers de photos et de vocaux.' },
+      { go: '200 Go', m: '9,99 €', y: '99,99 €', ym: '8,33 €', bar: '40%', hint: 'Pour un espace qui grandit, avec des vidéos.' },
+      { go: '300 Go', m: '12,99 €', y: '129,99 €', ym: '10,83 €', bar: '60%', hint: 'Pour les grands espaces et les longues vidéos.' },
+      { go: '500 Go', m: '17,99 €', y: '179,99 €', ym: '15,00 €', bar: '100%', hint: 'Pour tout garder, sans compter.' }
+    ];
+
+    return {
+      accent: accent,
+      accentText: accentText,
+      tint: tint,
+      isOrg: !fam,
+      logo: fam ? 'data:image/png;base64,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' : 'data:image/png;base64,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',
+      glyph: fam ? 'data:image/png;base64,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' : 'data:image/png;base64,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',
+      familyChecked: fam ? 'true' : 'false',
+      orgChecked: fam ? 'false' : 'true',
+      familyPill: this.pill(fam, accent),
+      orgPill: this.pill(!fam, accent),
+      pickFamily: function () { self.setState({ space: 'family' }); },
+      pickOrg: function () { self.setState({ space: 'organization' }); },
+      heroSub: fam
+        ? 'Photos, vidéos, vocaux, recettes et nouvelles : toute la famille réunie dans un espace privé, pour aujourd’hui et pour les générations suivantes.'
+        : 'Photos, vidéos, vocaux et nouvelles : toute votre organisation réunie dans un espace privé, et son histoire gardée pour toujours.',
+      isMobile: TB_DEV.mobile, isDesktop: !TB_DEV.mobile, storeUrl: TB_DEV.url,
+      startHref: TB_DEV.mobile ? TB_DEV.url : '#haut', startTarget: TB_DEV.mobile ? '_blank' : '_self',
+      heroCta: fam ? 'Créer l’espace de ma famille' : 'Créer l’espace de mon organisation',
+      discoverTitle: fam ? 'Tout ce qui fait votre famille.' : 'Tout ce qui fait votre organisation.',
+      rowA: cards.concat(cards),
+      rowB: small.concat(small),
+      bars: heights.map(function (h) { return { h: h + 'px' }; }),
+      panels: panels,
+      treeRows: treeRows,
+      feed: Object.assign(fam ? { i: 'C', who: 'Claire', when: 'Il y a 2 heures', likes: 'Aimé par Papi et 6 autres' } : { i: 'I', who: 'Inès', when: 'Il y a 2 heures', likes: 'Aimé par Karim et 12 autres' },
+        { photo: (fam ? PH.breakfast : PH.team) || '', noPhoto: !(fam ? PH.breakfast : PH.team) }),
+      isFamily: fam,
+      // Visages créés par IA (personnes inventées) dans l'arbre et l'organigramme ; vides dans le canevas.
+      faces: FACES,
+      hasPhotos: !!PH.breakfast,
+      heroPhotos: (fam ? [[PH.baking, 'Une grand-mère fait un gâteau avec ses petits-enfants', '200px'], [PH.breakfast, 'Une grand-mère et sa petite-fille rient au petit-déjeuner', '260px'], [PH.selfie, 'Un grand-père et son petit-fils font un selfie', '200px']]
+        : [[PH.volunteers, 'Des bénévoles réunis en forêt', '200px'], [PH.team, 'Une équipe qui applaudit au bureau', '260px'], [PH.cake, 'Un gâteau d’anniversaire', '200px']])
+        .filter(function (x) { return !!x[0]; }).map(function (x) { return { src: x[0], alt: x[1], h: x[2] }; }),
+      askThumbs: (fam ? [PH.album, PH.breakfast, PH.beach] : [PH.team, PH.volunteers, PH.team]).map(function (ph, i) { return { photo: ph || '', bg: i === 1 ? '#F5F5F7' : tint }; }),
+      gridYear: fam ? '1998' : '2025',
+      gridCells: [tint, '#F5F5F7', '#FFF4E4', tint, '#EAF1FF', tint, '#F5F5F7', '#FFF4E4'].map(function (b, i) {
+        var list = fam ? [PH.album, PH.baking, PH.beach, PH.cake, PH.selfie, PH.grandpa, PH.breakfast, PH.album] : [PH.team, PH.volunteers, PH.cake, PH.team, PH.volunteers, PH.team, PH.volunteers, PH.cake];
+        return { bg: b, photo: list[i] || '' };
+      }),
+      dates: fam ? [
+        { day: '12', month: 'mars', text: 'Les 80 ans de Papi' },
+        { day: '3', month: 'avril', text: 'Anniversaire de Léa' },
+        { day: '31', month: 'mai', text: 'Fête des mères' }
+      ] : [
+        { day: '1', month: 'oct.', text: 'Les 20 ans de l’association' },
+        { day: '14', month: 'oct.', text: 'Anniversaire de Karim' },
+        { day: '5', month: 'déc.', text: 'Gala de fin d’année' }
+      ],
+      ask: fam ? { q: 'La photo de Noël chez Mamie, en 1998 ?', a: 'Voici les 3 photos de ce Noël.' } : { q: 'Les photos du séminaire d’été 2025 ?', a: 'Voici les 3 albums de ce séminaire.' },
+      progress: Math.round(Math.max(0.2, this.state.progress) * 100) + '%',
+      onScroll: function (e) {
+        var t = e.currentTarget;
+        var max = t.scrollWidth - t.clientWidth;
+        var p = max > 0 ? 0.2 + 0.8 * (t.scrollLeft / max) : 1;
+        var bar = document.querySelector('[data-progress]'); if (bar) bar.style.width = Math.round(p * 100) + '%';
+      },
+      dragStart: function (e) {
+        if (e.pointerType !== 'mouse') return;
+        var el = e.currentTarget;
+        self.drag = { x: e.clientX, left: el.scrollLeft, el: el };
+        el.style.scrollSnapType = 'none';
+        el.style.cursor = 'grabbing';
+      },
+      dragMove: function (e) {
+        if (!self.drag) return;
+        self.drag.el.scrollLeft = self.drag.left - (e.clientX - self.drag.x);
+      },
+      dragEnd: function () {
+        if (!self.drag) return;
+        var el = self.drag.el;
+        el.style.scrollSnapType = 'x mandatory';
+        el.style.cursor = 'grab';
+        self.drag = null;
+      },
+      prev: function (e) { self.scrollTrack(e, -1); },
+      next: function (e) { self.scrollTrack(e, 1); },
+      question1: fam ? 'Votre photo de Noël d’il y a 4 ans, vous la retrouvez ' : 'La photo de votre premier événement, vous la retrouvez ',
+      question2: 'en 2 secondes ?',
+      privateText: fam
+        ? 'Treeblee n’est pas un réseau social. Votre espace est fermé : seuls les membres de votre famille que vous invitez y entrent.'
+        : 'Treeblee n’est pas un réseau social. Votre espace est fermé : seuls les membres que vous invitez y entrent.',
+      monthChecked: year ? 'false' : 'true',
+      yearChecked: year ? 'true' : 'false',
+      monthPill: this.pill(!year, accent),
+      yearPill: this.pill(year, accent),
+      pickMonth: function () { self.setState({ period: 'month' }); },
+      pickYear: function () { self.setState({ period: 'year' }); },
+      first: { price: year ? plansData[0].y : plansData[0].m, per: year ? 'par an, soit ' + plansData[0].ym + ' par mois' : 'par mois' },
+      showMore: this.state.more,
+      moreExpanded: this.state.more ? 'true' : 'false',
+      moreLabel: this.state.more ? 'Afficher moins' : 'Voir plus d’offres (jusqu’à 500 Go)',
+      toggleMore: function () { self.setState({ more: !self.state.more }); },
+      others: plansData.slice(1).map(function (p) {
+        return { go: p.go, bar: p.bar, hint: p.hint, price: year ? p.y : p.m, per: year ? 'par an, soit ' + p.ym + ' par mois' : 'par mois' };
+      })
+    };
+  }
+}
+
+var comp = new Component({});
+function get(scope, path){ path = path.trim(); if (path === 'true') return true; if (path === 'false') return false;
+  return path.split('.').reduce(function(o,k){ return o == null ? undefined : o[k]; }, scope); }
+var HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
+function interp(str, scope){ return str.replace(HOLE, function(_, p){ var v = get(scope, p); return v == null ? '' : String(v); }); }
+function whole(str){ var m = str.match(/^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/); return m ? m[1] : null; }
+function build(node, scope, out){
+  if (node.nodeType === 3){ out.appendChild(document.createTextNode(interp(node.nodeValue, scope))); return; }
+  if (node.nodeType !== 1) return;
+  var tag = node.tagName.toLowerCase();
+  if (tag === 'sc-for'){ var list = get(scope, whole(node.getAttribute('list'))) || []; var as = node.getAttribute('as');
+    list.forEach(function(item, i){ var s = Object.create(scope); s[as] = item; s.$index = i; node.childNodes.forEach(function(c){ build(c, s, out); }); }); return; }
+  if (tag === 'sc-if'){ if (get(scope, whole(node.getAttribute('value')))) node.childNodes.forEach(function(c){ build(c, scope, out); }); return; }
+  var isSvg = node.namespaceURI === 'http://www.w3.org/2000/svg' || tag === 'svg' || tag === 'path';
+  var el = isSvg ? document.createElementNS('http://www.w3.org/2000/svg', node.tagName) : document.createElement(tag);
+  Array.from(node.attributes).forEach(function(a){
+    if (a.name.indexOf('hint-') === 0) return;
+    if (/^on[a-z]/i.test(a.name)){ var fn = get(scope, whole(a.value)); if (typeof fn === 'function') el.addEventListener(a.name.slice(2).toLowerCase(), fn); return; }
+    el.setAttribute(a.name, interp(a.value, scope));
+  });
+  node.childNodes.forEach(function(c){ build(c, scope, el); });
+  out.appendChild(el);
+}
+var tplRoot = document.getElementById('tpl').content;
+function render(){ var app = document.getElementById('app'); var frag = document.createDocumentFragment(); var vals = comp.renderVals();
+  tplRoot.childNodes.forEach(function(c){ build(c, vals, frag); }); app.replaceChildren(frag); }
+render();
+</script></body></html>
